@@ -64,6 +64,17 @@ export function buzz(scale = 1) {
   if (ms && navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(ms);
 }
 
+// Touch coordinates in cap radii. Prefer the main axes, with a little
+// hysteresis so rolling a thumb along a diagonal does not flicker.
+export function dpadTouch(x, y, previous) {
+  const distance = Math.hypot(x, y);
+  if (distance < (previous.x || previous.y ? 0.25 : 0.34)) return [0, 0];
+  const ax = Math.abs(x), ay = Math.abs(y);
+  const threshold = previous.x && previous.y ? 0.60 : 0.70;
+  if (Math.min(ax, ay) >= threshold * Math.max(ax, ay)) return [Math.sign(x), Math.sign(y)];
+  return ax > ay ? [Math.sign(x), 0] : [0, Math.sign(y)];
+}
+
 export function createInput(dev, system, emit) {
   const state = { x: 0, y: 0 };
   for (const name of [...BUTTONS, 'up', 'down', 'left', 'right']) state[name] = false;
@@ -149,7 +160,10 @@ export function createInput(dev, system, emit) {
   });
 
   function followAnalog(e) {
-    setAnalog((e.clientX - analogCenter.x) / analogReach, (e.clientY - analogCenter.y) / analogReach);
+    const x = (e.clientX - analogCenter.x) / analogReach;
+    const y = (e.clientY - analogCenter.y) / analogReach;
+    if (dev.device.dataset.analog === 'dpad') setAnalog(...dpadTouch(x, y, state));
+    else setAnalog(x, y);
   }
 
   function releaseAnalog() {
@@ -163,14 +177,22 @@ export function createInput(dev, system, emit) {
     if (x === state.x && y === state.y) return;
     state.x = x;
     state.y = y;
-    analog.cap.style.transform = x || y ? `translate(${x * CAP_TRAVEL}%, ${y * CAP_TRAVEL}%)` : '';
+    analog.cap.style.transform = dev.device.dataset.analog !== 'dpad' && (x || y) ? `translate(${x * CAP_TRAVEL}%, ${y * CAP_TRAVEL}%)` : '';
     emit('analog', x, y);
     const tilt = { right: x, left: -x, down: y, up: -y };
+    // Release the old side first, even when a finger jumps across the centre.
+    const changes = [];
     for (const [direction, amount] of Object.entries(tilt)) {
       const on = amount > (state[direction] ? DIRECTION_OFF : DIRECTION_ON);
       if (on === state[direction]) continue;
       state[direction] = on;
-      emit(on ? 'press' : 'release', direction);
+      analog.directions[direction].classList.toggle('active', on);
+      changes.push(direction);
+    }
+    for (const on of [false, true]) {
+      for (const direction of changes) {
+        if (state[direction] === on) emit(on ? 'press' : 'release', direction);
+      }
     }
   }
 

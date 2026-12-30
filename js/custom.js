@@ -1,7 +1,7 @@
 // custom.js: the player's colours and analog style, and the mode that edits them.
 // Hold a finger on the plastic for a moment to open it, in a game or in the menu (the
 // console starts in the menu). There is no text yet (text
-// comes later as overlays): the screen shows swatches, the two analog caps and two
+// comes later as overlays): the screen shows swatches, the control styles and two
 // icons (reset, done). Tap a part of the device to choose what to paint.
 
 import { tint } from './art.js';
@@ -9,15 +9,15 @@ import { buzz } from './input.js';
 
 const STORAGE_KEY = 'handheld-settings-v1';
 const HOLD_MS = 650;
-const STYLES = ['joystick', 'pad'];
+const STYLES = ['dpad', 'joystick', 'pad'];
 export const DEFAULTS = {
-  analog: 'joystick',
+  analog: 'dpad',
   colors: {
     plastic: '#F0E4CC',
     a: '#0A8C70', b: '#E8533D', c: '#F2AE30', d: '#2F5FA6',
     select: '#4A4743', start: '#4A4743',
     l: '#4A4743', r: '#4A4743',
-    joystick: '#4A4743', pad: '#CFCBC3',
+    dpad: '#4A4743', joystick: '#4A4743', pad: '#CFCBC3',
   },
 };
 const PALETTE = [

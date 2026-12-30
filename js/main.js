@@ -30,14 +30,14 @@ const stage = document.getElementById('stage');
 const dev = buildDevice(stage);
 dev.device.dataset.analog = settings.analog;
 
-// The two analog caps are shared by both models. Everything else comes per model:
+// The directional controls are shared by both models. Everything else comes per model:
 // its body and its own buttons, each cut where it sits so its light is right.
 const analogCaps = layout.art ? await loadAnalogCaps().catch(() => null) : null;
 const models = {};
 
 function loadAnalogCaps() {
-  return Promise.all([loadImage(`${LAYERS}part-joystick.png`), loadImage(`${LAYERS}part-pad.png`)])
-    .then(([joystick, pad]) => ({ joystick, pad }));
+  return Promise.all([loadImage(`${LAYERS}part-joystick.png`), loadImage(`${LAYERS}part-pad.png`), loadImage(`${LAYERS}part-dpad.png`)])
+    .then(([joystick, pad, dpad]) => ({ joystick, pad, dpad }));
 }
 
 function loadModel(o) {
@@ -78,7 +78,16 @@ async function paint(withBody) {
     dev.controls[name].gloss.hidden = !gloss;
     if (gloss) dev.controls[name].gloss.src = gloss.src;
   }
-  tint(dev.controls.analog.cap, analogCaps[settings.analog], settings.colors[settings.analog]);
+  const { cap, directions } = dev.controls.analog;
+  tint(cap, analogCaps[settings.analog], settings.colors[settings.analog]);
+  if (settings.analog === 'dpad') {
+    // Clip the tinted sheet along the empty X, preserving the light on each key.
+    for (const piece of Object.values(directions)) {
+      const ctx = piece.getContext('2d');
+      ctx.clearRect(0, 0, piece.width, piece.height);
+      ctx.drawImage(cap, 0, 0, piece.width, piece.height);
+    }
+  }
   dispatchEvent(new Event('poketo-caps-painted'));   // pictures of the buttons (hints) follow
 }
 

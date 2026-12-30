@@ -495,3 +495,23 @@ html.no-mouse, html.no-mouse * { cursor: none !important; }
   100% { opacity: 0; }
 }
 .splash .wordmark { filter: invert(1); }   /* dark wordmark → light on the black screen */
+
+/* The original cap keeps the hit target centred. The four keys fill its well. */
+.analog .dpad { display: none; }
+[data-analog="dpad"] .analog > .cap:not(.dpad) { visibility: hidden; }
+[data-analog="dpad"] .analog .dpad {
+  display: block;
+  position: absolute;
+  width: 178%;
+  left: -39%;
+  top: -39%;
+  transition: transform 50ms ease-out, filter 50ms ease-out;
+}
+.dpad.up { clip-path: polygon(0 0,100% 0,50% 50%); transform-origin: 50% 27%; }
+.dpad.right { clip-path: polygon(100% 0,100% 100%,50% 50%); transform-origin: 73% 50%; }
+.dpad.down { clip-path: polygon(0 100%,100% 100%,50% 50%); transform-origin: 50% 73%; }
+.dpad.left { clip-path: polygon(0 0,0 100%,50% 50%); transform-origin: 27% 50%; }
+.analog .dpad.active {
+  transform: scale(.94);
+  filter: brightness(.76) drop-shadow(0 calc(var(--u) * .15) calc(var(--u) * .3) #0005);
+}

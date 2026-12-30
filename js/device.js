@@ -58,6 +58,14 @@ export function buildDevice(stage) {
     device.append(el);
     controls[name] = { el, cap, gloss, hit };
   }
+  const analog = controls.analog;
+  analog.directions = {};
+  for (const name of ['up', 'right', 'down', 'left']) {
+    const piece = make('canvas', 'cap dpad ' + name);
+    piece.width = piece.height = 560;
+    analog.el.append(piece);
+    analog.directions[name] = piece;
+  }
   stage.append(device);
   return { device, screen, bezel, plastic, source, logo, wordmark, controls };
 }
