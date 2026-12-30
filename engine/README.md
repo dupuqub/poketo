@@ -176,6 +176,9 @@ SYSTEM → **Dev Mode** (the console shows the item for a game that calls
 stop. The layout follows one idea: **the header is what is being edited, the footer is
 how**.
 
+- **CYCLE** replaces PAUSE while editing. It opens Scene, Part, Project and the current
+  material list in order. Press again to wrap. Up/down move, A chooses, B closes.
+  SYSTEM keeps opening the console menu. Keyboard bindings appear below both buttons.
 - header: the scene | the part of the game (background, terrain, blockade, buildings,
   actors, logic: terrain, blockade, buildings and actors work yet, the others are greyed out), half and half.
   Actors: the footer lists the heroes with their pictures, then the door. A puts the

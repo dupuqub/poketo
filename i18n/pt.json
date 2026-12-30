@@ -29,6 +29,7 @@
   "left": "Esquerda",
   "right": "Direita",
   "wip": "Em construção",
+  "cycle": "CYCLE",
   "devMode": "Dev Mode",
   "leaveDevMode": "Play Mode"
 }

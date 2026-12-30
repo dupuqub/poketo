@@ -109,7 +109,7 @@ export function createSystem(dev, cartridge, games = [], { exit, turnOff } = {})
       if (!control) continue;
       const index = GAMEPAD_FACE.indexOf(name);
       const face = profile !== 'Keyboard' && index >= 0 ? artwork[profile]?.[index] ?? null : null;
-      const keyText = profile === 'Keyboard' ? artKey(keys[action]) : null;
+      const keyText = profile === 'Keyboard' && !control.el.classList.contains('pill') ? artKey(keys[action]) : null;
       images[action] = await renderKey({ control, name, orientation: dev.device.dataset.orientation, face, switchDim: profile === 'Switch', keyText });
       if (round !== artRound) return;
     }
@@ -141,28 +141,29 @@ export function createSystem(dev, cartridge, games = [], { exit, turnOff } = {})
       label.dataset.key = text;
       label.style.setProperty("--key-size", Math.min(47, 85 / text.length) + "cqw");
     }
-    const pillLabels = [];
-    for (const action of [...GAMEPAD_FACE, 'l', 'r', 'select', 'start']) {
+    // Function names stay on the caps. Keyboard bindings sit on the shell below.
+    for (const action of ['select', 'start']) {
+      const { el } = dev.controls[action];
+      const key = keys[action];
+      const binding = key === 'shiftleft' ? t('shiftLeftShort') : key === 'shiftright' ? t('shiftRightShort') : keyLabel(key);
+      el.dataset.binding = binding.toUpperCase();
+    }
+    const length = Math.max(...['select', 'start'].map(name => dev.controls[name].el.dataset.binding.length));
+    dev.device.style.setProperty('--binding-size', Math.min(2.65, 18 / length));
+    for (const action of [...GAMEPAD_FACE, 'l', 'r']) {
       const { el } = dev.controls[action];
       const label = el.querySelector('.control-label');
       delete el.dataset.symbol;
       delete label.dataset.key;
       if (profile !== 'Keyboard') continue;
       const key = keys[action];
-      const text = key === ' ' ? t('space').toUpperCase() : keyLabel(key);
+      const text = keyLabel(key);
       el.dataset.symbol = text;
       const short = key === 'shiftleft' ? t('shiftLeftShort') : key === 'shiftright' ? t('shiftRightShort') : text;
       label.dataset.key = short;
-      if (action === 'select' || action === 'start') {
-        pillLabels.push(label);
-        continue;
-      }
       const size = GAMEPAD_FACE.includes(action) ? 48 : 22;
       label.style.setProperty('--key-size', Math.min(size, 80 / short.length) + 'cqw');
     }
-    // Both pills use the same type size, even after a remap or language change.
-    const pillSize = Math.min(16, ...pillLabels.map(label => 80 / label.dataset.key.length));
-    for (const label of pillLabels) label.style.setProperty('--key-size', pillSize + 'cqw');
     sendArt();
     if (profile === 'Keyboard') {
       for (const action of GAMEPAD_FACE) dev.controls[action].el.classList.remove('profile-art');
@@ -409,7 +410,7 @@ export function createSystem(dev, cartridge, games = [], { exit, turnOff } = {})
           paused = false;
           dev.device.classList.remove('paused');
           given = false;
-          devMode = null;
+          updateDevLabel(null);
           hints = [];
           badges = [];
           renderHints();
@@ -462,7 +463,7 @@ export function createSystem(dev, cartridge, games = [], { exit, turnOff } = {})
     } else {
       title.textContent = t('keyboard') + ' · ' + t('remap');
       for (const [action, key] of Object.entries(keys)) {
-        const name = keyName(action);
+        const name = action === 'select' && devMode ? t('cycle') : keyName(action);
         item(name + ' · ' + keyLabel(key), () => {
           capture = action;
           list.replaceChildren(title);
@@ -573,6 +574,7 @@ export function createSystem(dev, cartridge, games = [], { exit, turnOff } = {})
     if (given && panel.hidden && (button === 'select' || button === 'start')) return false;
     // Keep the old binding IDs so saved controls and custom colours still work.
     if (button === 'select') {
+      if (devMode && panel.hidden) return false;
       if (type === 'press' && panel.hidden && cartridge.path) {
         paused = !paused;
         dev.device.classList.toggle('paused', paused);
@@ -629,7 +631,7 @@ export function createSystem(dev, cartridge, games = [], { exit, turnOff } = {})
   // Opens the menu with no cartridge: on the Poketo page at boot, on the Library when a game exits.
   function openMenu(on = 'home') {
     given = false;
-    devMode = null;
+    updateDevLabel(null);
     hints = [];
     badges = [];
     renderHints();
@@ -640,8 +642,15 @@ export function createSystem(dev, cartridge, games = [], { exit, turnOff } = {})
     show(on, on === 'library' ? libraryIndex : 0);
   }
 
-  function setDevMode(on) {
+  function updateDevLabel(on) {
     devMode = on;
+    dev.controls.select.el.classList.toggle('cycle', !!on);
+  }
+
+  function setDevMode(on) {
+    updateDevLabel(on);
+    sendArt();
+    renderHints();
     if (!panel.hidden && page === 'home') show('home', selected);
   }
   function setHints(items) {

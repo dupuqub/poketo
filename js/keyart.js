@@ -105,7 +105,7 @@ export async function renderKey({ control, name, orientation, face, switchDim, k
     }
   } else if (label) {
     // Poketo's letters: white ink on the buttons, the shoulder's own colours on L and R.
-    const glyph = await image(glyphUrl(name));
+    const glyph = await image(glyphUrl(el.classList.contains('cycle') ? 'cycle' : name));
     if (glyph) {
       const ink = document.createElement('canvas');
       ink.width = w;

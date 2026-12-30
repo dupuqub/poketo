@@ -509,3 +509,17 @@ html.no-mouse, html.no-mouse * { cursor: none !important; }
 .analog .control-label.left { left: -25%; top: 19%; }
 .analog .control-label.right { left: 69%; top: 19%; }
 .dpad.active + .control-label { transform: scale(.94); }
+
+.pill.cycle .control-label { mask-image: url("../art/layers/labels/cycle.svg"); }
+.device[data-profile="Keyboard"]:not(.customizing) .control.pill::after {
+  content: attr(data-binding);
+  position: absolute;
+  top: 106%;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  font: 700 calc(var(--u) * var(--binding-size))/1.1 system-ui, sans-serif;
+  color: #302922;
+  text-shadow: 0 .06em .1em #fff9;
+  pointer-events: none;
+}

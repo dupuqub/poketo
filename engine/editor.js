@@ -787,8 +787,25 @@ export function createEditor({ canvas, context, world, project, Handheld, onChan
     if (!target || target === canvas) return null;
     return target.closest('button, .dd-option');
   }
+  Handheld.on('hint', (button) => {
+    const menu = openMenu();
+    if (open && menu && (button === 'a' || button === 'b')) listPress(menu, button);
+  });
+
   Handheld.on('press', (button) => {
     if (!open) return;
+    // CYCLE opens only visible dropdowns. Tools and zoom have dedicated keys.
+    if (button === 'select') {
+      if (arrival) return;
+      held = null;
+      aimPointed = false;
+      use('pad');
+      const current = openMenu();
+      current?.close();
+      const choices = menus.filter(menu => !menu.root.hidden && menu !== doorMenu);
+      choices[(choices.indexOf(current) + 1) % choices.length].open();
+      return;
+    }
     const control = button === 'a' ? controlUnderAim() : null;
     if (control) {
       control.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));   // closes an open list elsewhere
