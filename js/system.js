@@ -314,6 +314,9 @@ export function createSystem(dev, cartridge, games = [], { exit, turnOff } = {})
       if (cartridge.path) item(paused ? t('backToPaused') : t('resume'), close);
       // Only for a game that offers it (Handheld.offerDevMode): the game pauses itself while on.
       if (cartridge.path && devMode !== null) item(devMode ? t('leaveDevMode') : t('devMode'), () => {
+        // A pause left on would cover Dev Mode and keep the buttons from it.
+        paused = false;
+        dev.device.classList.remove('paused');
         cartridge.send({ type: 'dev', on: !devMode });
         close();
       });
