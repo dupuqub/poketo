@@ -141,6 +141,7 @@ export function createSystem(dev, cartridge, games = [], { exit, turnOff } = {})
       label.dataset.key = text;
       label.style.setProperty("--key-size", Math.min(47, 85 / text.length) + "cqw");
     }
+    const pillLabels = [];
     for (const action of [...GAMEPAD_FACE, 'l', 'r', 'select', 'start']) {
       const { el } = dev.controls[action];
       const label = el.querySelector('.control-label');
@@ -152,9 +153,16 @@ export function createSystem(dev, cartridge, games = [], { exit, turnOff } = {})
       el.dataset.symbol = text;
       const short = key === 'shiftleft' ? t('shiftLeftShort') : key === 'shiftright' ? t('shiftRightShort') : text;
       label.dataset.key = short;
-      const size = GAMEPAD_FACE.includes(action) ? 48 : action === 'l' || action === 'r' ? 22 : 16;
+      if (action === 'select' || action === 'start') {
+        pillLabels.push(label);
+        continue;
+      }
+      const size = GAMEPAD_FACE.includes(action) ? 48 : 22;
       label.style.setProperty('--key-size', Math.min(size, 80 / short.length) + 'cqw');
     }
+    // Both pills use the same type size, even after a remap or language change.
+    const pillSize = Math.min(16, ...pillLabels.map(label => 80 / label.dataset.key.length));
+    for (const label of pillLabels) label.style.setProperty('--key-size', pillSize + 'cqw');
     sendArt();
     if (profile === 'Keyboard') {
       for (const action of GAMEPAD_FACE) dev.controls[action].el.classList.remove('profile-art');
