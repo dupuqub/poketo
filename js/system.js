@@ -148,7 +148,7 @@ export function createSystem(dev, cartridge, games = [], { exit, turnOff } = {})
       delete label.dataset.key;
       if (profile !== 'Keyboard') continue;
       const key = keys[action];
-      const text = keyLabel(key);
+      const text = key === ' ' ? t('space').toUpperCase() : keyLabel(key);
       el.dataset.symbol = text;
       const short = key === 'shiftleft' ? t('shiftLeftShort') : key === 'shiftright' ? t('shiftRightShort') : text;
       label.dataset.key = short;
