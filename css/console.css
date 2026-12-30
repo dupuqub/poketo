@@ -526,5 +526,5 @@ html.no-mouse, html.no-mouse * { cursor: none !important; }
 }
 .device[data-orientation="h"][data-profile="Keyboard"]:not(.customizing) .control.pill::after {
   top: auto;
-  bottom: 120%;
+  bottom: 113%;
 }
