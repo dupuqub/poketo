@@ -26,15 +26,15 @@ localStorage under `handheld-settings-v1` (checked on load: bad values fall back
   on buttons (no A/B/C/D, no SELECT/START labels). Text comes later as overlays.
 - **Layers**, so parts move and take any colour: a body per orientation (plastic + fixed
   parts), every button of each model cut where it sits (so its light is right), and one
-  analog cap per style, shared by both models. The analog cap follows the thumb;
+  four-piece D-pad shared by both models. Its keys and the other
   buttons sink when pressed.
-- **Buttons**: analog, four face buttons (A B C D), PAUSE, SYSTEM, and two fairly large
+- **Buttons**: D-pad, four face buttons (A B C D), PAUSE, SYSTEM, and two fairly large
   triangular buttons (L, R) in the corners: bottom corners on the vertical model, top
   corners on the horizontal one.
 - **Face-button arrangement**: changed from the diamond for ergonomics. It comes from
   the art (positions are cut from it); nothing in the code may assume a diamond.
-- **Customization**: plastic colour, each button's colour on its own, analog style
-  (joystick and pad to start; more styles can be added). Opened by holding a finger on
+- **Customization**: plastic colour, individual button colours and D-pad colour.
+  Opened by holding a finger on
   the plastic; no text in it (swatches and icons).
 - **Look**: inspired by the handheld mockups of `dupuqub/nihongo-games` (cream 90s
   Japanese handheld, A red / B yellow / C teal / D blue diamond, SELECT/START, joystick or
@@ -58,6 +58,7 @@ localStorage under `handheld-settings-v1` (checked on load: bad values fall back
   cartridge never reloads.
 
 ## Art pipeline
+Use complete, clean bitmap assets for both orientations. Never clone pixels, paste texture patches, or cover unwanted details with overlays. Rework the source art instead. Keep functional layers (controls, gloss, labels and logo) independent. The shared shell has a smooth directional recess for the D-pad, the only on-screen directional control. Position controls over the actual sockets in each image.
 See `art/README.md`: generator (MOCK, BODY and PARTS per model, same canvas) →
 `art/source/` → `python3 tools/cut_layers.py` → `art/layers/` + `layout.json` → test
 at phone sizes.
@@ -155,7 +156,7 @@ cartridge (`"engine": 1` in its info.json). Tests: `node engine/tests/run.mjs`.
 
 ## Input
 - Touch: every finger on its own; a finger can roll from one button onto the next; the
-  analog keeps following its finger outside the stick. Hit areas are bigger than the caps.
+  D-pad tracks one finger through eight directions. Hit areas are bigger than the caps.
 - Keyboard (defaults, remappable in SYSTEM → Settings → Keyboard, saved in
   `poketo-controls-v1`): WASD = analog; K L I J = A B C D; left / right Shift = L / R;
   Space = PAUSE; Enter = SYSTEM. A remapped key is saved with its place on the keyboard
@@ -173,8 +174,8 @@ cartridge (`"engine": 1` in its info.json). Tests: `node engine/tests/run.mjs`.
 - Serve the repo root (`python3 -m http.server`) and open it at phone sizes, portrait
   (e.g. 390×844) and landscape (844×390), and on desktop. No console errors.
 - Check: the device fills the screen without black bars; turning swaps the model and
-  the cartridge keeps running; the analog moves and springs back; buttons press; holding
-  the plastic opens customization; colours and style stay after a reload.
+  the cartridge keeps running; the D-pad presses and releases; buttons press; holding
+  the plastic opens customization; colours stay after a reload.
 - Engine: `node engine/tests/run.mjs` must pass; Library → Adventure → Play walks the hero
   at 30 steps a second (open the console as `/?debug` for a line with the scene, the cell and
   the rate); SYSTEM → Dev Mode edits it.
@@ -184,6 +185,7 @@ cartridge (`"engine": 1` in its info.json). Tests: `node engine/tests/run.mjs`.
   or until the console starts again.
 
 ## Working with the user
+- Make only visual changes the user explicitly requests. Leave every other visual detail as approved. Do not add optional styles or alternatives without a request.
 - Talks by voice (Portuguese), often while doing something else (often gaming). Keep
   replies short and plain, no hype.
 - Do what was asked, nothing extra. If a request is unclear, measure/check first, then

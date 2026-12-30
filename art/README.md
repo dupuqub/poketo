@@ -31,6 +31,7 @@ anywhere in the art: text comes later as overlays.
 | `part-v-l.png`, `part-v-r.png` (and `-h-`) | the triangle buttons L, R | painted per button |
 | `part-joystick.png` | analog cap, joystick style (from the vertical mock) | painted |
 | `part-pad.png` | analog cap, pad style (from the horizontal mock) | painted |
+| `part-dpad.png` | four separated directional buttons on a transparent sheet | painted |
 
 Recolourable layers are neutral grey with their middle tone at 50%: the console
 paints them with an 'overlay' blend, so 50% grey becomes exactly the chosen
@@ -41,7 +42,7 @@ model, so their light and their corner (for the triangles) are right.
 
 One entry per orientation (`v`, `h`):
 
-- `size`: the body image in pixels.
+- `size`: the logical art canvas in pixels. The PNG may have a different resolution.
 - `screen`: the window's rectangle (`x`, `y`, `w`, `h` as fractions of the body)
   and `r` (corner radius, fraction of the short side).
 - Each control (`analog`, `a` `b` `c` `d`, `select`, `start`, `l`, `r`):

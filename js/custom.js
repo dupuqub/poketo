@@ -1,23 +1,20 @@
-// custom.js: the player's colours and analog style, and the mode that edits them.
+// custom.js: the player's colours, and the mode that edits them.
 // Hold a finger on the plastic for a moment to open it, in a game or in the menu (the
 // console starts in the menu). There is no text yet (text
-// comes later as overlays): the screen shows swatches, the control styles and two
+// comes later as overlays): the screen shows swatches and two
 // icons (reset, done). Tap a part of the device to choose what to paint.
 
-import { tint } from './art.js';
 import { buzz } from './input.js';
 
 const STORAGE_KEY = 'handheld-settings-v1';
 const HOLD_MS = 650;
-const STYLES = ['dpad', 'joystick', 'pad'];
 export const DEFAULTS = {
-  analog: 'dpad',
   colors: {
     plastic: '#F0E4CC',
     a: '#0A8C70', b: '#E8533D', c: '#F2AE30', d: '#2F5FA6',
     select: '#4A4743', start: '#4A4743',
     l: '#4A4743', r: '#4A4743',
-    dpad: '#4A4743', joystick: '#4A4743', pad: '#CFCBC3',
+    dpad: '#4A4743',
   },
 };
 const PALETTE = [
@@ -44,14 +41,14 @@ export function loadSettings() {
   for (const [part, fallback] of Object.entries(DEFAULTS.colors)) {
     colors[part] = isColor(savedColors[part]) ? savedColors[part].toUpperCase() : fallback;
   }
-  return { analog: STYLES.includes(saved?.analog) ? saved.analog : DEFAULTS.analog, colors };
+  return { colors };
 }
 
 export function saveSettings(settings) {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...settings, paletteVersion: 3 })); } catch { /* full or blocked: keep playing */ }
 }
 
-export function createCustomizer({ dev, settings, analogCaps, onOpen, onClose, onChange }) {
+export function createCustomizer({ dev, settings, onOpen, onClose, onChange }) {
   let open = false;
   let chosen = 'plastic';   // what gets painted: plastic, a b c d select start l r, or analog
 
@@ -74,24 +71,11 @@ export function createCustomizer({ dev, settings, analogCaps, onOpen, onClose, o
   custom.append(picker);
   swatches.append(custom);
 
-  const styles = make('div', 'styles');
-  const thumbs = {};
-  for (const style of STYLES) {
-    const button = make('button', 'style');
-    button.dataset.style = style;
-    button.setAttribute('aria-label', style);
-    const thumb = make('canvas');
-    thumb.width = thumb.height = 100;
-    button.append(thumb);
-    styles.append(button);
-    thumbs[style] = { button, thumb };
-  }
-
   const tools = make('div', 'tools');
   const reset = icon('reset', 'M4 12a8 8 0 1 0 2.4-5.7M4 4.5v4.7h4.7');
   const done = icon('done', 'M5 12.5l4.5 4.5L19 7.5');
   tools.append(reset, done);
-  panel.append(swatches, styles, tools);
+  panel.append(swatches, tools);
   dev.screen.append(panel);
 
   swatches.addEventListener('click', (e) => {
@@ -99,15 +83,7 @@ export function createCustomizer({ dev, settings, analogCaps, onOpen, onClose, o
     if (color) paint(color);
   });
   picker.addEventListener('input', () => paint(picker.value.toUpperCase()));
-  styles.addEventListener('click', (e) => {
-    const style = e.target.closest('[data-style]')?.dataset.style;
-    if (!style) return;
-    settings.analog = style;
-    onChange('analog');
-    choose('analog');
-  });
   reset.addEventListener('click', () => {
-    settings.analog = DEFAULTS.analog;
     Object.assign(settings.colors, DEFAULTS.colors);
     onChange('all');
     refresh();
@@ -155,7 +131,7 @@ export function createCustomizer({ dev, settings, analogCaps, onOpen, onClose, o
     onClose();
   }
 
-  const colorKey = (part) => (part === 'analog' ? settings.analog : part);
+  const colorKey = (part) => (part === 'analog' ? 'dpad' : part);
 
   function choose(part) {
     chosen = part;
@@ -176,10 +152,6 @@ export function createCustomizer({ dev, settings, analogCaps, onOpen, onClose, o
       swatch.classList.toggle('on', swatch.dataset.color === current);
     }
     picker.value = current.toLowerCase();
-    for (const style of STYLES) {
-      thumbs[style].button.classList.toggle('on', style === settings.analog);
-      if (analogCaps) tint(thumbs[style].thumb, analogCaps[style], settings.colors[style]);
-    }
   }
 
   return { get isOpen() { return open; } };

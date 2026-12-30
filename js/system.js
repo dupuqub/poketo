@@ -135,6 +135,12 @@ export function createSystem(dev, cartridge, games = [], { exit, turnOff } = {})
 
   function applyProfile() {
     dev.device.dataset.profile = profile;
+    for (const [action, piece] of Object.entries(dev.controls.analog.directions)) {
+      const label = piece.nextElementSibling;
+      const text = artKey(keys[action]);
+      label.dataset.key = text;
+      label.style.setProperty("--key-size", Math.min(47, 85 / text.length) + "cqw");
+    }
     for (const action of [...GAMEPAD_FACE, 'l', 'r', 'select', 'start']) {
       const { el } = dev.controls[action];
       const label = el.querySelector('.control-label');

@@ -63,7 +63,8 @@ export function buildDevice(stage) {
   for (const name of ['up', 'right', 'down', 'left']) {
     const piece = make('canvas', 'cap dpad ' + name);
     piece.width = piece.height = 560;
-    analog.el.append(piece);
+    const label = make('span', 'control-label ' + name);
+    analog.el.append(piece, label);
     analog.directions[name] = piece;
   }
   stage.append(device);
@@ -116,14 +117,15 @@ export function fitDevice(dev, stage, spec) {
   dev.device.style.height = h * scale + 'px';
   dev.device.style.setProperty('--u', Math.min(w, h) * scale / 100 + 'px');
   placeDevice(dev, spec);
-  dev.slices = { sourceWidth: w };
   drawShell(dev);
 }
 
 // Copies the painted body (dev.source) onto the visible plastic layer, once it matches
 // the current model.
 export function drawShell(dev) {
-  if (!dev.slices || dev.source.width !== dev.slices.sourceWidth) return;
+  if (!dev.layout || !dev.source.width) return;
+  const [wArt, hArt] = dev.layout.size;
+  if ((dev.source.width > dev.source.height) !== (wArt > hArt)) return;
   const canvas = dev.plastic;
   canvas.width = dev.source.width;
   canvas.height = dev.source.height;
@@ -134,7 +136,7 @@ export function drawShell(dev) {
   // screen's edge.
   const spec = dev.layout;
   if (!spec?.screen) return;
-  const [w, h] = spec.size;
+  const { width: w, height: h } = canvas;
   const s = spec.screen;
   const grow = Math.min(w, h) * .006;   // art pixels: the lip and its blur, well inside the bezel
   context.globalCompositeOperation = 'destination-out';

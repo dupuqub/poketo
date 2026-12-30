@@ -118,22 +118,20 @@ img { -webkit-user-drag: none; }
 }
 .analog .cap {
   filter: drop-shadow(0 calc(var(--u) * .45) calc(var(--u) * 1.2) rgb(0 0 0 / .35));
-  transition: transform 120ms ease-out;   /* springs back to the centre when let go */
 }
-.analog.held .cap { transition: none; }   /* follows the thumb with no lag */
 
 /* Customization: the part being painted blinks. */
 .customizing .selected > .cap,
 .customizing .body-plastic.selected { animation: blink .8s ease-in-out infinite alternate; }
 @keyframes blink { to { opacity: .45; } }
 
-/* The customization panel, on the screen. No text: swatches, the analog caps, two icons. */
+/* The customization panel, on the screen. No text: swatches, two icons. */
 .panel {
   position: absolute;
   inset: 0;
   z-index: 2;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto auto;
+  grid-template-rows: minmax(0, 1fr) auto;
   gap: 3cqmin;
   padding: 4cqmin;
   background: rgb(12 12 14 / .94);
@@ -161,18 +159,6 @@ img { -webkit-user-drag: none; }
   background: conic-gradient(#f33, #fd3, #3d5, #3cf, #36f, #c3f, #f33);
 }
 .custom input { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; opacity: 0; }
-.styles { display: flex; justify-content: center; gap: 6cqmin; }
-.style {
-  width: 17cqmin;
-  aspect-ratio: 1;
-  padding: 1.5cqmin;
-  border: 0;
-  border-radius: 50%;
-  background: rgb(255 255 255 / .06);
-  opacity: .5;
-}
-.style.on { opacity: 1; box-shadow: 0 0 0 .7cqmin #fff; }
-.style canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
 .tools { display: flex; justify-content: space-between; }
 .tool {
   width: 12cqmin;
@@ -203,7 +189,6 @@ img { -webkit-user-drag: none; }
 .wireframe .gloss { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: transform 50ms ease-out; }
 .pressed .gloss { transform: scale(.94); }
 .wireframe .pressed .cap { background: rgb(255 255 255 / .3); }
-.wireframe .style canvas { border-radius: 50%; outline: 1px solid rgb(255 255 255 / .4); }
 
 .system-menu {
   position: absolute;
@@ -370,7 +355,8 @@ html.no-mouse, html.no-mouse * { cursor: none !important; }
   text-shadow: 0 -.055em .04em #060608bb, 0 .035em .035em #ffffff9c;
 }
 
-/* Match the recessed L/R lettering on the dark shoulder caps. */
+/* Recessed lettering on the dark shoulder buttons and D-pad. */
+.device:not(.customizing) .analog .control-label[data-key]::after,
 .device:not(.customizing) .triangle .control-label[data-key]::after {
   color: #595758;
   text-shadow: 0 -.065em .04em #060608, 0 .075em .045em #aaa7a8;
@@ -497,9 +483,8 @@ html.no-mouse, html.no-mouse * { cursor: none !important; }
 .splash .wordmark { filter: invert(1); }   /* dark wordmark → light on the black screen */
 
 /* The original cap keeps the hit target centred. The four keys fill its well. */
-.analog .dpad { display: none; }
-[data-analog="dpad"] .analog > .cap:not(.dpad) { visibility: hidden; }
-[data-analog="dpad"] .analog .dpad {
+.analog > .cap:not(.dpad) { visibility: hidden; }
+.analog .dpad {
   display: block;
   position: absolute;
   width: 178%;
@@ -515,3 +500,12 @@ html.no-mouse, html.no-mouse * { cursor: none !important; }
   transform: scale(.94);
   filter: brightness(.76) drop-shadow(0 calc(var(--u) * .15) calc(var(--u) * .3) #0005);
 }
+
+/* The directional legends use the same keyboard bindings as the menu. */
+.analog .control-label { display: none; width: 56%; height: 56%; inset: auto; }
+.device[data-profile="Keyboard"]:not(.customizing) .analog .control-label { display: block; }
+.analog .control-label.up { left: 22%; top: -25%; }
+.analog .control-label.down { left: 22%; top: 69%; }
+.analog .control-label.left { left: -25%; top: 19%; }
+.analog .control-label.right { left: 69%; top: 19%; }
+.dpad.active + .control-label { transform: scale(.94); }

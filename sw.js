@@ -1,10 +1,10 @@
 // Keep the console and bundled test cartridge available after the first online launch.
 // Bump cacheName when the file list or a cached file's meaning changes: activate
 // deletes every older cache of ours, so a phone cannot keep serving the previous build.
-const cacheName = 'poketo-shell-v6';
+const cacheName = 'poketo-shell-v8';
 const controls = ['a', 'b', 'c', 'd', 'select', 'start', 'l', 'r'];
 const layers = [
-  'layout.json', 'logo.png', 'gamepads.png', 'part-joystick.png', 'part-pad.png', 'part-dpad.png',
+  'layout.json', 'logo.png', 'gamepads.png', 'part-dpad.png',
   ...controls.map(key => 'labels/' + key + '.svg'),
   ...['h', 'v'].flatMap(side => [
     'body-' + side + '-fixed.png', 'body-' + side + '-plastic.png',

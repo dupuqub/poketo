@@ -15,14 +15,13 @@ Settings are saved in the browser (localStorage).
   horizontal (landscape). The 20:9 shell adapts to the viewport in both orientations.
 - **Art in layers**, bitmap, made by an image generator from
   [`art/PROMPT-MASTER.md`](art/PROMPT-MASTER.md): one body per model, each of
-  its buttons cut where it sits, and two analog caps. Nothing is written in the
+  its buttons cut where it sits, and a four-piece D-pad. Nothing is written in the
   art. The POKETO logo is a separate overlay.
 - **Customization**: hold a finger on the plastic for a moment. Tap a part
-  (plastic, any button, the analog) and pick a colour; the two analog caps on the
-  screen switch the style (joystick or pad).
-- **Controls**: analog (follows the thumb, also gives up/down/left/right),
+  (plastic, any button, the D-pad) and pick a colour.
+- **Controls**: eight-way D-pad,
   A B C D, the two triangle buttons L and R (bottom corners on the vertical model,
-  top corners on the horizontal), PAUSE, SYSTEM. Keyboard (remappable): WASD = analog;
+  top corners on the horizontal), PAUSE, SYSTEM. Keyboard (remappable): WASD = D-pad;
   K L I J = A B C D; left / right Shift = L / R; Space = PAUSE; Enter = SYSTEM.
 
 ## Files
@@ -34,7 +33,7 @@ js/main.js              boot: art, orientation, wiring
 js/device.js            builds and places the device from art/layers/layout.json
 js/art.js               loads layers and paints the recolourable ones
 js/input.js             touch, mouse and keyboard -> buttons and analog
-js/custom.js            colours, analog style, customization mode
+js/custom.js            colours, customization mode
 js/cartridge.js         the game on the screen (iframe + messages)
 js/i18n.js              language choice and texts (t)
 i18n/<code>.json        the console's texts, one file per language
@@ -55,7 +54,7 @@ A cartridge is a page in `games/<id>/index.html`, listed in `games/list.json`,
 with a `games/<id>/info.json` for the Library (title, color, glyph, genre and
 synopsis per language, `updated` date and `build` id; see `games/input-test/info.json`).
 `"wip": true` lists it as not playable yet (padlock instead of Play). On a game's page,
-L and R (or the analog tilted left / right) switch to the previous / next cartridge.
+L and R (or the D-pad pressed left / right) switch to the previous / next cartridge.
 The console starts in the system menu with no cartridge; the player picks a game in its Library.
 It runs on the console's screen and reads the input with the SDK:
 

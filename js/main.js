@@ -7,7 +7,7 @@ import { createSystem } from './system.js';
 // moves those layers.
 
 import { buildDevice, drawShell, fitDevice, CAPS, GLOSSY } from './device.js';
-import { loadImage, tint, placeWells } from './art.js';
+import { loadImage, tint } from './art.js';
 import { createInput } from './input.js';
 import { loadSettings, saveSettings, createCustomizer } from './custom.js';
 import { createCartridge } from './cartridge.js';
@@ -28,17 +28,11 @@ await loadLanguages();
 const settings = loadSettings();
 const stage = document.getElementById('stage');
 const dev = buildDevice(stage);
-dev.device.dataset.analog = settings.analog;
 
 // The directional controls are shared by both models. Everything else comes per model:
 // its body and its own buttons, each cut where it sits so its light is right.
-const analogCaps = layout.art ? await loadAnalogCaps().catch(() => null) : null;
+const dpadArt = layout.art ? await loadImage(LAYERS + 'part-dpad.png').catch(() => null) : null;
 const models = {};
-
-function loadAnalogCaps() {
-  return Promise.all([loadImage(`${LAYERS}part-joystick.png`), loadImage(`${LAYERS}part-pad.png`), loadImage(`${LAYERS}part-dpad.png`)])
-    .then(([joystick, pad, dpad]) => ({ joystick, pad, dpad }));
-}
 
 function loadModel(o) {
   models[o] ??= Promise.all([
@@ -61,13 +55,12 @@ function loadModel(o) {
 // is only repainted when the model changes or the plastic colour does.
 async function paint(withBody) {
   const o = orientation;
-  const model = analogCaps ? await loadModel(o).catch(() => null) : null;
+  const model = dpadArt ? await loadModel(o).catch(() => null) : null;
   if (o !== orientation) return;   // the phone turned while it loaded
   dev.device.classList.toggle('wireframe', !model);   // no art (yet): only the touch areas show
   if (!model) return;
   if (withBody) {
     tint(dev.source, model.plastic, settings.colors.plastic);
-    placeWells(dev.source, layout[o]);
     dev.source.getContext('2d').drawImage(model.fixed, 0, 0);
     drawShell(dev);
     dev.logo.hidden = !layout[o].logo;
@@ -79,14 +72,12 @@ async function paint(withBody) {
     if (gloss) dev.controls[name].gloss.src = gloss.src;
   }
   const { cap, directions } = dev.controls.analog;
-  tint(cap, analogCaps[settings.analog], settings.colors[settings.analog]);
-  if (settings.analog === 'dpad') {
-    // Clip the tinted sheet along the empty X, preserving the light on each key.
-    for (const piece of Object.values(directions)) {
-      const ctx = piece.getContext('2d');
-      ctx.clearRect(0, 0, piece.width, piece.height);
-      ctx.drawImage(cap, 0, 0, piece.width, piece.height);
-    }
+  tint(cap, dpadArt, settings.colors.dpad);
+  // Clip the tinted sheet along the empty X, preserving the light on each key.
+  for (const piece of Object.values(directions)) {
+    const ctx = piece.getContext('2d');
+    ctx.clearRect(0, 0, piece.width, piece.height);
+    ctx.drawImage(cap, 0, 0, piece.width, piece.height);
   }
   dispatchEvent(new Event('poketo-caps-painted'));   // pictures of the buttons (hints) follow
 }
@@ -170,7 +161,7 @@ const input = createInput(dev, system, (type, a, b) => {
 // are in; then it fades open and the logo shows on the screen.
 // No input until it ends, then the cartridge runs.
 input.setEnabled(false);
-const bothModels = analogCaps ? ['h', 'v'].map((o) => loadModel(o).catch(() => null)) : [];
+const bothModels = dpadArt ? ['h', 'v'].map((o) => loadModel(o).catch(() => null)) : [];
 const loaded = Promise.all([firstPaint, ...bothModels, document.fonts.ready, dev.wordmark.decode().catch(() => {})]);
 showSplash(dev.screen, LAYERS + 'logo.png', openCurtain(loaded), bootChime).then(() => {
   booting = false;
@@ -182,7 +173,6 @@ showSplash(dev.screen, LAYERS + 'logo.png', openCurtain(loaded), bootChime).then
 const customizer = createCustomizer({
   dev,
   settings,
-  analogCaps,
   onOpen() {
     input.setEnabled(false);
     cartridge.send({ type: 'pause' });
@@ -194,7 +184,6 @@ const customizer = createCustomizer({
   },
   onChange(what) {
     saveSettings(settings);
-    dev.device.dataset.analog = settings.analog;
     paint(what === 'plastic' || what === 'all');
     cartridge.send({ type: 'theme', colors: settings.colors });
   },

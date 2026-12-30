@@ -23,7 +23,6 @@ export function wire(profile, key) {
 const BUTTONS = ['a', 'b', 'c', 'd', 'l', 'r', 'select', 'start'];
 const DIRECTION_ON = 0.5;    // tilt that presses a direction...
 const DIRECTION_OFF = 0.35;  // ...and the tilt that lets go of it: the gap stops flicker at the edge
-const CAP_TRAVEL = 18;       // how far the cap moves at full tilt, in % of its own size
 const ANALOG_DEAD = 0.2;     // round dead zone in the middle: a resting thumb or a worn stick gives 0
 const ANALOG_FULL = 0.95;    // full tilt from here on (many sticks never quite reach 1)
 const ANALOG_STEP = 100;     // values come in steps of 0.01
@@ -152,7 +151,6 @@ export function createInput(dev, system, emit) {
     const box = analog.el.getBoundingClientRect();
     analogCenter = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
     analogReach = box.width / 2;
-    analog.el.classList.add('held');
     followAnalog(e);
   });
   analog.hit.addEventListener('pointermove', (e) => {
@@ -162,13 +160,11 @@ export function createInput(dev, system, emit) {
   function followAnalog(e) {
     const x = (e.clientX - analogCenter.x) / analogReach;
     const y = (e.clientY - analogCenter.y) / analogReach;
-    if (dev.device.dataset.analog === 'dpad') setAnalog(...dpadTouch(x, y, state));
-    else setAnalog(x, y);
+    setAnalog(...dpadTouch(x, y, state));
   }
 
   function releaseAnalog() {
     analogFinger = null;
-    analog.el.classList.remove('held');
     updateStick();
   }
 
@@ -177,7 +173,6 @@ export function createInput(dev, system, emit) {
     if (x === state.x && y === state.y) return;
     state.x = x;
     state.y = y;
-    analog.cap.style.transform = dev.device.dataset.analog !== 'dpad' && (x || y) ? `translate(${x * CAP_TRAVEL}%, ${y * CAP_TRAVEL}%)` : '';
     emit('analog', x, y);
     const tilt = { right: x, left: -x, down: y, up: -y };
     // Release the old side first, even when a finger jumps across the centre.
