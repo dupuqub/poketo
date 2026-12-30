@@ -514,12 +514,17 @@ html.no-mouse, html.no-mouse * { cursor: none !important; }
 .device[data-profile="Keyboard"]:not(.customizing) .control.pill::after {
   content: attr(data-binding);
   position: absolute;
-  top: 106%;
+  top: 120%;
   left: 0;
   width: 100%;
   text-align: center;
-  font: 700 calc(var(--u) * var(--binding-size))/1.1 system-ui, sans-serif;
+  font: 900 calc(var(--u) * var(--binding-size))/1.1 system-ui, sans-serif;
   color: #302922;
+  opacity: .65;
   text-shadow: 0 .06em .1em #fff9;
   pointer-events: none;
+}
+.device[data-orientation="h"][data-profile="Keyboard"]:not(.customizing) .control.pill::after {
+  top: auto;
+  bottom: 120%;
 }
