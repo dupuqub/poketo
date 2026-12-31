@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>POKETO • Interações</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:14px;max-width:580px;background:#14252b;color:#faf5de;font:16px system-ui}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:6px}header{letter-spacing:2px;font-size:13px;margin:5px 0 14px}small{color:#acd1c9;letter-spacing:0}button{font:inherit;font-weight:650;border:0;border-radius:9px;background:#32474c;color:inherit;padding:10px 8px;cursor:pointer;touch-action:manipulation;min-height:44px;flex:1}button:focus-visible{outline:3px solid orange}button[aria-pressed=true],.hot{color:#182b32;background:#ffd779}main{margin:12px 0;background:#fcf4dc;color:#203538;padding:12px;border-radius:14px;box-shadow:0 5px #08191d}h2{margin:0;font-size:19px}p{margin:10px 0;font-size:15px}main button{background:#dbe2cf}main .row{margin-top:8px}i{display:inline-block;width:16px;height:16px;background:url(../engine/art/items_color.png);image-rendering:pixelated;transform:scale(1.6);margin:0 7px;vertical-align:middle}.grove{background:radial-gradient(#91bf6d 1px,transparent 2px) 0 0/19px 17px,#b9d987;display:flex;justify-content:space-around;align-items:end;height:131px;border-radius:9px;margin-top:10px;padding:0 0 12px}.tree{position:relative;width:32px;height:48px;background:url(../engine/art/nature_color.png);image-rendering:pixelated;transform:scale(2);transform-origin:bottom}.stump{height:16px;background-position:-112px 0}.tree b{position:absolute;background:#ffb034;width:4px;height:4px;border-radius:50%;box-shadow:0 1px #85342f}.msg{background:#22373b;color:white;padding:10px;border-radius:8px;min-height:44px}.a{background:#ff9881}.d{background:#99cfff}.gate{text-align:center;padding:30px 0;font-size:24px;border-radius:8px;background:#f4c8a3;margin-top:10px}.open{background:#b9d987}footer{font-size:14px;color:#b9d6cb;line-height:1.5}footer button{float:right;margin-left:10px} @media(max-height:510px) and (orientation:landscape){body{display:grid;grid-template-columns:155px 1fr;max-width:850px;gap:8px}main{grid-column:2;grid-row:1/4;margin:0}nav{flex-direction:column}nav button{width:100%}.grove{height:72px}.tree{transform:scale(1.2)}header{flex-wrap:wrap}footer button{float:none;width:100%}}
+</style>
+<header><strong>POKETO</strong><small>ESTUDO 01</small></header>
+<nav id="tabs"></nav><main id="screen"></main>
+<footer><button onclick="resetAll()">Reiniciar</button>Simulação isolada. As mudanças duram até recarregar a página.</footer>
+<script>
+const $=id=>document.getElementById(id)
+const icon=n=>'<i style="background-position:-'+((n-1)%8*16)+'px -'+(Math.floor((n-1)/8)*16)+'px"></i>'
+const btn=(label,code,cls='')=>'<button class="'+cls+'" onclick="'+code+'">'+label+'</button>'
+const row=(...els)=>'<div class="row">'+els.join('')+'</div>'
+const fruits=['Maçã','Cereja'],tools=['Machado','Regador','Picareta']
+let page,config,trees,selected,all,tool,bag,water,plate,lever,msg,menu,armed
+function fresh(){return {hp:7,picked:0,wet:false}}
+function resetAll(){
+ config=[{fruit:0,n:3},{fruit:0,n:3}];trees=[fresh(),fresh()];bag=[0,0,0];water=2
+ selected=tool=0;all=plate=lever=false;go(0)
+}
+function go(n){page=n;menu=armed=false;msg='';draw()}
+function edit(k,v){
+ for(let i=0;i<2;i++)if(all||selected===i)config[i][k]=v
+ msg=all?'Duas árvores atualizadas.':'Só esta árvore mudou.';draw()
+}
+function left(i){return Math.max(0,config[i].n-trees[i].picked)}
+function pick(){
+ if(!left(selected)||!trees[selected].hp)return
+ trees[selected].picked++;bag[config[selected].fruit]++;menu=armed=false
+ msg='+1 '+fruits[config[selected].fruit];draw()
+}
+function examine(){
+ let t=trees[selected];menu=false;msg=t.hp?left(selected)+' fruto(s) · '+(t.wet?'Molhada':'Seca')+' · Vida '+t.hp+'/7':'Só restou o toco.';draw()
+}
+function use(){
+ let t=trees[selected];menu=false
+ if(!t.hp)msg='Aqui só há um toco.'
+ else if(tool===2)msg='A picareta serve para rocha.'
+ else if(tool===1){
+   if(t.wet)msg='Já está molhada.'
+   else if(!water)msg='Regador vazio.'
+   else{water--;t.wet=true;msg='Árvore regada.'}
+ }else if(t.hp===1&&left(selected)&&!armed){armed=true;msg='Perder frutos? D corta · B cancela'}
+ else if(--t.hp)msg='Corte · Vida '+t.hp+'/7'
+ else{armed=false;bag[2]++;msg='Virou toco · +1 tora'}
+ draw()
+}
+function tree(i){
+ let alive=!page||trees[i].hp,s=''
+ for(let j=0;j<(page?left(i):config[i].n);j++)s+='<b style="left:'+([6,21,13,17,8][j])+'px;top:'+([18,16,9,23,12][j])+'px;background:'+(config[i].fruit?'#aa2346':'#ff8730')+'"></b>'
+ return '<div class="tree '+(alive?'':'stump')+'" style="opacity:'+(selected===i?1:.54)+'">'+(alive?s:'')+'</div>'
+}
+function draw(){
+ $('tabs').innerHTML=['Editar','Jogar','Ligar'].map((v,i)=>'<button aria-pressed="'+(page===i)+'" onclick="go('+i+')">'+v+'</button>').join('')
+ let c=config[selected],t=trees[selected]
+ let html='<h2>'+(page?'Pomar':'Ficha da árvore')+'</h2><div class="grove">'+tree(0)+tree(1)+'</div>'+row(...[0,1].map(i=>btn('Árvore '+(i+1),'selected='+i+';all=false;go(page)',selected===i?'hot':'')))
+ if(!page){
+ html+=row(btn('Só esta','all=false;draw()',!all?'hot':''),btn('As duas','all=true;draw()',all?'hot':''))
+ +'<p>A · Colher uma unidade de cada vez</p>'+row(...fruits.map((f,i)=>btn(icon(i?28:25)+f,'edit(\'fruit\','+i+')',c.fruit===i?'hot':'')))
+ +row(btn('−',"edit('n',Math.max(0,"+c.n+"-1))"),'<strong>Inicial '+c.n+' · Agora '+(t.hp?left(selected):0)+'</strong>',btn('+',"edit('n',Math.min(5,"+c.n+"+1))"))
+ +'<p>D · Regar ou cortar em 7 golpes → toco + tora</p>'+row(btn('Jogar daqui','go(1)','hot'))
+ }else if(page===1){
+ html+='<p>'+icon(25)+bag[0]+'　'+icon(28)+bag[1]+'　'+icon(49)+bag[2]+'　Água '+water+'/2</p>'
+ +row(btn('L','tool=(tool+2)%3;go(1)'),'<strong>'+icon([2,6,1][tool])+tools[tool]+'</strong>',btn('R','tool=(tool+1)%3;go(1)'))
+ + (menu?row(btn('Colher','pick()','hot'),btn('Examinar','examine()'),btn('B','go(1)')):armed?row(btn('B · Voltar','go(1)'),btn('D · Cortar','use()','d')):row(btn(t.hp&&left(selected)?'A · Ações':'A · Examinar',t.hp&&left(selected)?"menu=true;msg='';draw()":"examine()",'a'),btn('D · Usar','use()','d')))
+ }else{
+ html='<h2>Dois caminhos para abrir</h2><div class="gate '+(plate||lever?'open':'')+'">Portão '+(plate||lever?'aberto':'fechado')+'</div><p>Placa → '+(plate?'pressionada':'livre')+'</p>'+row(btn(plate?'Sair da placa':'Pisar na placa','plate=!plate;draw()'))+'<p>Alavanca → '+(lever?'ligada':'desligada')+'</p>'+row(btn('A · Alternar','lever=!lever;draw()','a'))+'<p>Pise na placa, ligue a alavanca e saia da placa. O portão continua aberto até desligar a alavanca.</p>'
+ }
+ $('screen').innerHTML=html+'<p role="status" class="msg">'+(msg||['Escolha o alcance antes de editar.','L/R troca o item. Toque na árvore pelo número.','Basta uma fonte ativa.'][page])+'</p>'
+}
+resetAll()
+</script>
+</html>

@@ -1,4 +1,7 @@
 # POKETO · passagem de sessão
+
+**30/12 · [Plano de itens, objetos e interações](docs/interacoes.md) · [Mock](mocks/interacoes.html)**. A interage, D usa o item, entrada na célula pode disparar ações automáticas. A previsão anterior de golpes com A foi substituída. Estudo sem alteração na engine.
+
 21 de dezembro de 2026 · o trabalho desta sessão termina no commit 3144401; este arquivo veio logo depois
 
 [Console publicado](https://dupuqub.github.io/poketo/) · [Regras do projeto](AGENTS.md) · [Engine](engine/README.md) · [SDK](sdk/handheld.js)
