@@ -2,6 +2,14 @@
 
 Proposta de 30/12/2026 • [Simular no celular](https://dupuqub.github.io/poketo/mocks/interacoes.html) • [Fonte do mock](../mocks/interacoes.html)
 
+## Edição no Dev Mode • estudo visual
+
+![Seis telas de edição no celular](../mocks/editor-interacoes.png)
+
+Na camada Atores, C abre a ficha sobre o mapa. A e D nas linhas indicam o comando **durante o jogo**. No editor, A abre a opção destacada, B volta sem aplicar. Toque direto faz a mesma escolha. “Só esta” limita a edição à árvore selecionada. Para criar outra resposta, escolher Adicionar ação e depois um verbo pronto. O editor apresenta apenas os campos daquele verbo.
+
+As telas 1–3 mostram um percurso. A 4 é outro caminho a partir da 2. A 5 mostra o catálogo de itens com uma mudança de força ainda em prévia. A 6 mostra como escolher um destino direto no mapa. A placa e os marcadores são representações provisórias. Prancha estática em pé, com os sprites do cartucho e a paleta do editor.
+
 **Primeiro teste com duas pessoas.** Uma pessoa escolhe uma árvore, coloca três maçãs nela e passa o telefone. A outra colhe uma, rega e corta a árvore. Devolve o telefone. A primeira muda só aquela árvore para dar cerejas e testa de novo. Nenhuma das duas precisa digitar, conhecer IDs ou montar eventos. Se configurar a árvore for mais trabalhoso que desenhar o pomar, simplificar a ficha antes de acrescentar recursos.
 
 ## O que aproveitar
